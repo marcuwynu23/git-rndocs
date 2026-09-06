@@ -172,7 +172,7 @@ func (g *Generator) generateSingle(ctx context.Context, from, to string, opts *c
 	if from == "" && to == "HEAD" {
 		version = "initial"
 	} else if to == "HEAD" {
-		version = fmt.Sprintf("%s-next", from)
+		version = "unreleased"
 	} else {
 		version = to
 	}
