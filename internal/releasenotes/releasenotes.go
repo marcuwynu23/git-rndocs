@@ -99,6 +99,10 @@ func (g *Generator) GenerateAll(ctx context.Context, opts *config.GenerateOption
 		return &GenerateResult{Releases: []*Release{release}}, nil
 	}
 
+	// Generate one release per tag only. Unreleased commits after the
+	// last tag are intentionally not emitted as "<version>-next" so that
+	// re-running generate does not leave a stale, never-updated directory.
+	// opts.All is retained for CLI compatibility but is now a no-op.
 	for i := 0; i < len(tags); i++ {
 		from := ""
 		if i > 0 {
@@ -109,15 +113,6 @@ func (g *Generator) GenerateAll(ctx context.Context, opts *config.GenerateOption
 		release, err := g.generateSingle(ctx, from, to, opts)
 		if err != nil {
 			return nil, fmt.Errorf("failed to generate for %s: %w", to, err)
-		}
-		releases = append(releases, release)
-	}
-
-	lastTag := tags[len(tags)-1].Name
-	if !opts.All {
-		release, err := g.generateSingle(ctx, lastTag, "HEAD", opts)
-		if err != nil {
-			return nil, err
 		}
 		releases = append(releases, release)
 	}
